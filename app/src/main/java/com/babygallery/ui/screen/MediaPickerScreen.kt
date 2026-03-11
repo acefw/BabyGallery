@@ -44,6 +44,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -64,7 +66,11 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
 import coil.decode.VideoFrameDecoder
+import coil.request.CachePolicy
 import coil.request.ImageRequest
+import coil.size.Precision
+import coil.size.Size
+import com.babygallery.R
 
 data class DeviceMedia(
     val uri: Uri,
@@ -88,6 +94,8 @@ fun MediaPickerScreen(
     var initialSelectionDone by remember { mutableStateOf(false) }
     var alreadyRegisteredUris by remember { mutableStateOf<Set<Uri>>(emptySet()) }
     val gridState = rememberLazyGridState()
+    val isScrolling by remember { derivedStateOf { gridState.isScrollInProgress } }
+    val loadedPickerUris = remember { mutableSetOf<Uri>() }
 
     // For drag-select
     val currentAllMedia by rememberUpdatedState(allMedia)
@@ -222,10 +230,10 @@ fun MediaPickerScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("사진/동영상 선택") },
+                title = { Text(stringResource(R.string.select_media)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -247,26 +255,26 @@ fun MediaPickerScreen(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = "사진 접근 권한이 필요합니다",
+                            text = stringResource(R.string.permission_required),
                             style = MaterialTheme.typography.titleMedium
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "설정에서 권한을 허용해주세요",
+                            text = stringResource(R.string.grant_permission_in_settings),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Button(onClick = { permissionLauncher.launch(requiredPermissions) }) {
-                            Text("권한 요청")
+                            Text(stringResource(R.string.request_permission))
                         }
                     }
                 }
             } else {
                 // Info bar
                 Text(
-                    text = "${selectedUris.size}개 선택됨  |  길게 눌러 드래그하면 여러 장 선택",
+                    text = stringResource(R.string.selection_info, selectedUris.size),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
@@ -326,13 +334,20 @@ fun MediaPickerScreen(
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     items(allMedia, key = { it.uri.toString() }) { media ->
-                        val isSelected = media.uri in selectedUris
-                        val isAlreadyAdded = media.uri in alreadyRegisteredUris
+                        // derivedStateOf로 선택 상태 변경 시 해당 아이템만 리컴포지션
+                        val isSelected by remember {
+                            derivedStateOf { media.uri in selectedUris }
+                        }
+                        val isAlreadyAdded by remember {
+                            derivedStateOf { media.uri in alreadyRegisteredUris }
+                        }
 
                         MediaPickerItem(
                             media = media,
                             isSelected = isSelected,
                             isAlreadyAdded = isAlreadyAdded,
+                            loadImage = !isScrolling || media.uri in loadedPickerUris,
+                            onImageLoaded = { loadedPickerUris.add(media.uri) },
                             onClick = {
                                 if (isSelected) {
                                     selectedUris.remove(media.uri)
@@ -357,7 +372,7 @@ fun MediaPickerScreen(
                         .padding(12.dp),
                     enabled = selectedUris.isNotEmpty()
                 ) {
-                    Text("선택 완료 (${selectedUris.size}개)")
+                    Text(stringResource(R.string.confirm_selection, selectedUris.size))
                 }
             }
         }
@@ -369,6 +384,8 @@ private fun MediaPickerItem(
     media: DeviceMedia,
     isSelected: Boolean,
     isAlreadyAdded: Boolean,
+    loadImage: Boolean = true,
+    onImageLoaded: () -> Unit = {},
     onClick: () -> Unit
 ) {
     val context = LocalContext.current
@@ -389,25 +406,33 @@ private fun MediaPickerItem(
             )
             .clickable(onClick = onClick)
     ) {
-        val imageRequest = if (media.isVideo) {
-            ImageRequest.Builder(context)
-                .data(media.uri)
-                .decoderFactory(VideoFrameDecoder.Factory())
-                .crossfade(true)
-                .build()
-        } else {
-            ImageRequest.Builder(context)
-                .data(media.uri)
-                .crossfade(true)
-                .build()
-        }
+        // 스크롤 중에는 이미지 로드 스킵
+        if (loadImage) {
+            val imageRequest = remember(media.uri, media.isVideo) {
+                ImageRequest.Builder(context)
+                    .data(media.uri)
+                    .apply {
+                        if (media.isVideo) decoderFactory(VideoFrameDecoder.Factory())
+                    }
+                    .size(Size(256, 256))
+                    .precision(Precision.INEXACT)
+                    .memoryCachePolicy(CachePolicy.ENABLED)
+                    .diskCachePolicy(CachePolicy.ENABLED)
+                    .allowRgb565(true)
+                    .crossfade(false)
+                    .build()
+            }
 
-        AsyncImage(
-            model = imageRequest,
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
+            AsyncImage(
+                model = imageRequest,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize().background(Color(0xFF1A1A1A)),
+                contentScale = ContentScale.Crop,
+                onSuccess = { onImageLoaded() }
+            )
+        } else {
+            Box(modifier = Modifier.fillMaxSize().background(Color(0xFF1A1A1A)))
+        }
 
         // Video indicator
         if (media.isVideo) {
@@ -458,7 +483,7 @@ private fun MediaPickerItem(
                         .padding(horizontal = 4.dp, vertical = 1.dp)
                 ) {
                     Text(
-                        text = "등록됨",
+                        text = stringResource(R.string.already_added),
                         color = Color.White,
                         fontSize = 9.sp,
                         fontWeight = FontWeight.Bold

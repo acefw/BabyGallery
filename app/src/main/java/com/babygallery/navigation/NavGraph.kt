@@ -1,14 +1,24 @@
 package com.babygallery.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.babygallery.ui.screen.AppInfoScreen
 import com.babygallery.ui.screen.BabyViewScreen
 import com.babygallery.ui.screen.MediaPickerScreen
+import com.babygallery.ui.screen.OssLicensesScreen
+import com.babygallery.ui.screen.SettingsScreen
 import com.babygallery.ui.screen.SetupScreen
 import com.babygallery.viewmodel.GalleryViewModel
 
@@ -17,9 +27,16 @@ fun NavGraph(viewModel: GalleryViewModel = viewModel()) {
     val mediaUris by viewModel.mediaUris.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
 
-    if (isLoading) return
+    if (isLoading) {
+        Box(
+            modifier = Modifier.fillMaxSize().background(Color.Black),
+            contentAlignment = Alignment.Center
+        ) {}
+        return
+    }
 
-    val startDestination = if (mediaUris.isEmpty()) "setup" else "baby_view"
+    // Compute once after loading — don't re-navigate on folder switch
+    val startDestination = remember { if (mediaUris.isEmpty()) "setup" else "baby_view" }
     val navController = rememberNavController()
 
     NavHost(navController = navController, startDestination = startDestination) {
@@ -33,6 +50,9 @@ fun NavGraph(viewModel: GalleryViewModel = viewModel()) {
                 },
                 onNavigateToPicker = {
                     navController.navigate("media_picker")
+                },
+                onNavigateToSettings = {
+                    navController.navigate("settings")
                 }
             )
         }
@@ -55,6 +75,34 @@ fun NavGraph(viewModel: GalleryViewModel = viewModel()) {
                     navController.navigate("setup") {
                         popUpTo("baby_view") { inclusive = true }
                     }
+                }
+            )
+        }
+        composable("settings") {
+            SettingsScreen(
+                viewModel = viewModel,
+                onBack = {
+                    navController.popBackStack()
+                },
+                onNavigateToAppInfo = {
+                    navController.navigate("app_info")
+                },
+                onNavigateToOssLicenses = {
+                    navController.navigate("oss_licenses")
+                }
+            )
+        }
+        composable("app_info") {
+            AppInfoScreen(
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable("oss_licenses") {
+            OssLicensesScreen(
+                onBack = {
+                    navController.popBackStack()
                 }
             )
         }

@@ -20,9 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.babygallery.R
 
 @Composable
 fun PinUnlockDialog(
@@ -35,16 +37,20 @@ fun PinUnlockDialog(
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+        try {
+            focusRequester.requestFocus()
+        } catch (_: IllegalStateException) {
+            // FocusRequester may not be attached yet in some environments
+        }
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("부모 잠금해제") },
+        title = { Text(stringResource(R.string.parent_unlock)) },
         text = {
             Column {
                 Text(
-                    text = "PIN 4자리를 입력하세요",
+                    text = stringResource(R.string.enter_pin),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -67,7 +73,7 @@ fun PinUnlockDialog(
                 if (error) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "PIN이 틀렸습니다",
+                        text = stringResource(R.string.incorrect_pin),
                         color = Color.Red,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -85,12 +91,12 @@ fun PinUnlockDialog(
                     }
                 }
             ) {
-                Text("잠금해제")
+                Text(stringResource(R.string.unlock))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("취소")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

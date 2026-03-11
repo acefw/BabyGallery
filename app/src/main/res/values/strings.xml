@@ -1,18 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">아기 갤러리</string>
-    <string name="add_media">사진/동영상 추가</string>
-    <string name="start_baby_view">아기에게 보여주기</string>
-    <string name="remove">삭제</string>
-    <string name="photo">사진</string>
-    <string name="video">동영상</string>
-    <string name="empty_media_title">사진이나 동영상을 추가해주세요</string>
-    <string name="empty_media_description">아래 + 버튼을 눌러 아기에게 보여줄\n사진과 동영상을 선택하세요</string>
-    <string name="parent_unlock">부모 잠금해제</string>
-    <string name="enter_pin">PIN 4자리를 입력하세요</string>
-    <string name="unlock">잠금해제</string>
-    <string name="cancel">취소</string>
-    <string name="incorrect_pin">PIN이 틀렸습니다</string>
-    <string name="selected_count">%d개 선택됨</string>
-    <string name="no_media_toast">먼저 사진이나 동영상을 추가해주세요</string>
+    <string name="app_name">ShowU Baby</string>
+
+    <!-- Setup Screen -->
+    <string name="setup_title">Manage Photos</string>
+    <string name="change_pin">Change PIN</string>
+    <string name="add_media">Add Photos/Videos</string>
+    <string name="empty_media_title">Add photos or videos</string>
+    <string name="empty_media_description">Tap the + button below to\nselect photos and videos for your baby</string>
+    <string name="current_selected_count">%d selected</string>
+    <string name="no_media_toast">Please add photos or videos first</string>
+    <string name="start_baby_view_count">Show to Baby (%d)</string>
+    <string name="pin_changed">PIN has been changed</string>
+    <string name="clear_all">Remove All</string>
+    <string name="clear_all_confirm_title">Remove All</string>
+    <string name="clear_all_confirm_message">Remove all registered photos and videos?</string>
+    <string name="confirm">Confirm</string>
+
+    <!-- Change PIN Dialog -->
+    <string name="enter_current_pin">Enter Current PIN</string>
+    <string name="enter_new_pin">Enter New PIN (4 digits)</string>
+    <string name="confirm_new_pin">Confirm New PIN</string>
+    <string name="four_digit_number">4-digit number</string>
+    <string name="current_pin_mismatch">Current PIN is incorrect</string>
+    <string name="enter_four_digits">Please enter 4 digits</string>
+    <string name="pin_mismatch">PINs do not match</string>
+    <string name="change">Change</string>
+    <string name="next">Next</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Media Picker Screen -->
+    <string name="select_media">Select Photos/Videos</string>
+    <string name="back">Back</string>
+    <string name="permission_required">Photo access permission is required</string>
+    <string name="grant_permission_in_settings">Please grant permission in Settings</string>
+    <string name="request_permission">Request Permission</string>
+    <string name="selection_info">%d selected  |  Long press and drag to select multiple</string>
+    <string name="confirm_selection">Done (%d)</string>
+    <string name="already_added">Added</string>
+
+    <!-- Baby View Screen -->
+    <string name="no_photos">No photos</string>
+
+    <!-- Pin Unlock Dialog -->
+    <string name="parent_unlock">Parent Unlock</string>
+    <string name="enter_pin">Enter 4-digit PIN</string>
+    <string name="incorrect_pin">Incorrect PIN</string>
+    <string name="unlock">Unlock</string>
+
+    <!-- Media Viewer -->
+    <string name="photo">Photo</string>
+
+    <!-- Media Thumbnail -->
+    <string name="video">Video</string>
+    <string name="remove">Remove</string>
+
+    <!-- Video Player -->
+    <string name="video_preview">Video preview</string>
+    <string name="play">Play</string>
+
+    <!-- Settings Screen -->
+    <string name="settings">Settings</string>
+    <string name="settings_general">General</string>
+    <string name="settings_info">Information</string>
+    <string name="language">Language</string>
+    <string name="language_system">System Default</string>
+    <string name="language_korean">Korean</string>
+    <string name="language_english">English</string>
+    <string name="language_current">Current: %s</string>
+    <string name="slideshow">Slideshow</string>
+    <string name="slideshow_description">Auto-advance photos at set interval</string>
+    <string name="slideshow_interval">Interval</string>
+    <string name="slideshow_seconds">%d seconds</string>
+    <string name="slideshow_off">Off</string>
+    <string name="slideshow_on">On, every %d seconds</string>
+    <string name="app_info">App Info</string>
+    <string name="app_info_description">About this app and how to use it</string>
+    <string name="oss_licenses">Open Source Licenses</string>
+    <string name="oss_licenses_description">Third-party libraries used in this app</string>
+    <string name="privacy_policy">Privacy</string>
+    <string name="privacy_policy_description">This app does not collect any personal information</string>
+    <string name="app_version">App Version</string>
+    <string name="ok">OK</string>
+
+    <!-- App Info Screen -->
+    <string name="app_info_title">About ShowU Baby</string>
+    <string name="app_info_what_title">What is ShowU Baby?</string>
+    <string name="app_info_what_body">ShowU Baby is a dedicated photo and video viewer designed for babies and toddlers. Parents select photos and videos, and babies can safely browse them with simple swipe gestures.</string>
+    <string name="app_info_how_title">How to Use</string>
+    <string name="app_info_how_step1">1. Tap the + button to add photos and videos</string>
+    <string name="app_info_how_step2">2. Tap \"Show to Baby\" to enter viewer mode</string>
+    <string name="app_info_how_step3">3. Baby can swipe left/right to browse</string>
+    <string name="app_info_how_step4">4. Press and hold for 3 seconds to return to settings</string>
+    <string name="app_info_safety_title">Safety Features</string>
+    <string name="app_info_safety_body">• Back button is disabled in viewer mode\n• Status bar and navigation bar are hidden\n• 4-digit PIN required to exit viewer\n• Only selected photos/videos are shown\n• Slideshow mode for hands-free viewing</string>
+
+    <!-- Folders -->
+    <string name="folder_default">Default</string>
+    <string name="folder_add">Add Folder</string>
+    <string name="folder_rename">Rename</string>
+    <string name="folder_delete">Delete</string>
+    <string name="folder_name">Folder name</string>
+    <string name="folder_delete_confirm_title">Delete Folder</string>
+    <string name="folder_delete_confirm_message">Delete folder \"%s\"? Photos in this folder will not be deleted from other folders.</string>
+
+    <!-- OSS Licenses Screen -->
+    <string name="oss_licenses_title">Open Source Licenses</string>
+    <string name="oss_all_apache">All libraries are licensed under the Apache License 2.0</string>
+    <string name="apache_license_2_0">Apache License 2.0</string>
 </resources>
